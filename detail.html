@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Détail par ordi</title>
+<style>
+:root{--bg:#0e0f12;--carte:#17191e;--trait:#272a31;--fg:#f2f3f5;--gris:#8d93a0;--pos:#3ccf7e;--neg:#ff6b6b;--bleu:#6ea8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px;margin:8px 0 2px}
+a{color:var(--bleu);text-decoration:none}
+.gris{color:var(--gris)}.pos{color:var(--pos)}.neg{color:var(--neg)}
+.onglets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.onglets button{background:var(--carte);border:1px solid var(--trait);color:var(--fg);border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer}
+.onglets button[aria-pressed=true]{border-color:var(--fg);background:#2a2d35}
+.onglets small{display:block;color:var(--gris);font-size:12px}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:12px 14px;margin:10px 0}
+.muet{opacity:.5}
+.ligne{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font-size:16px;margin:22px 0 4px}
+.carte>.ligne+.ligne{margin-top:12px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.chiffres{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:13px;color:var(--gris)}
+.chiffres b{color:var(--fg);font-weight:600}
+svg{width:100%;height:150px;display:block;margin-top:8px}
+.leg{font-size:12px;color:var(--gris);display:flex;gap:14px}
+</style>
+</head>
+<body>
+<!-- 11/11 : barre commune des pages (Gains, Suivi, Simulateur, Commandes, Planning ; Gains = accueil depuis le 12/11 ; onglet Tableau retiré le 29/11, tableau.html reste publié mais sans lien), ajoutée par publier.py juste après <body>.
+     Garde la clé (#...) d'une page à l'autre. Classes préfixées cn- : rien ne se mélange avec le style de la page. -->
+<style id="cn-style">
+.cn-barre{position:sticky;top:0;z-index:50;margin:0 0 14px;padding:10px 16px;
+  background:rgba(250,249,246,.82);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+  border-bottom:1px solid rgba(0,0,0,.07);font:15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+.cn-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cn-marque{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em;font-size:17px;color:#16140f;text-decoration:none}
+.cn-logo{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#1f9d63 0%,#0f6e8c 55%,#6b4fd8 100%);
+  box-shadow:0 2px 8px rgba(31,157,99,.35);display:inline-block;position:relative}
+.cn-logo:after{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(255,255,255,.9)}
+.cn-onglets{display:flex;gap:4px;background:rgba(0,0,0,.05);padding:4px;border-radius:12px;overflow-x:auto;max-width:100%}
+.cn-onglets a{padding:7px 12px;border-radius:9px;color:#4a463e;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.cn-onglets a:hover{color:#16140f;background:rgba(255,255,255,.6)}
+.cn-onglets a.cn-ici{background:#fff;color:#16140f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cn-direct{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:#6b665c;font-weight:600}
+.cn-point{width:8px;height:8px;border-radius:50%;background:#1f9d63;box-shadow:0 0 0 0 rgba(31,157,99,.6);animation:cn-pouls 2s infinite}
+@keyframes cn-pouls{0%{box-shadow:0 0 0 0 rgba(31,157,99,.55)}70%{box-shadow:0 0 0 7px rgba(31,157,99,0)}100%{box-shadow:0 0 0 0 rgba(31,157,99,0)}}
+@media (prefers-color-scheme:dark){
+  .cn-barre{background:rgba(20,20,22,.78);border-bottom-color:rgba(255,255,255,.08)}
+  .cn-marque{color:#f3f1ec}.cn-onglets{background:rgba(255,255,255,.07)}
+  .cn-onglets a{color:#b9b4aa}.cn-onglets a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .cn-onglets a.cn-ici{background:#2c2c30;color:#fff;box-shadow:none}.cn-direct{color:#9c978d}}
+@media (max-width:560px){.cn-barre{padding:8px 12px}.cn-direct{display:none}.cn-in{gap:8px}.cn-onglets{flex:1}.cn-onglets a{flex:1;text-align:center;padding:7px 6px}}
+@media print{.cn-barre{display:none}}
+</style>
+<nav class="cn-barre" aria-label="Pages du carnet"><div class="cn-in">
+  <a class="cn-marque" data-cn="index.html" href="#"><span class="cn-logo"></span>Carnet</a>
+  <div class="cn-onglets">
+    <a data-cn="index.html" href="#">Gains</a>
+    <a data-cn="suivi.html" href="#">Suivi</a>
+    <a data-cn="simulateur.html" href="#">Simulateur</a>
+    <a data-cn="commandes.html" href="#">Commandes</a>
+    <a data-cn="planning.html" href="#">Planning</a>
+  </div>
+  <span class="cn-direct"><span class="cn-point"></span>5 Mac · mis à jour toutes les 2 min</span>
+</div></nav>
+<script id="cn-script">
+(function () {
+  var page = (location.pathname.split('/').pop() || 'index.html');
+  if (page.indexOf('.html') < 0) page = 'index.html';
+  var liens = document.querySelectorAll('.cn-barre a[data-cn]');
+  function maj() {
+    for (var i = 0; i < liens.length; i++) {
+      var a = liens[i], cible = a.getAttribute('data-cn');
+      a.setAttribute('href', cible + (location.hash || '').split('&')[0]);      // la clé seule (le simulateur ajoute &scénario)
+      if (cible === page && a.className.indexOf('cn-marque') < 0) a.className = 'cn-ici';
+    }
+  }
+  maj();
+  window.addEventListener('hashchange', maj);
+})();
+</script>
+
+<div class="wrap">
+  <a id="retour" href="index.html">← Gains</a>
+  <h1>Détail par ordi</h1>
+  <div class="gris" id="sous">Chargement…</div>
+  <div class="onglets" id="onglets"></div>
+  <div id="corps"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  const DONNEES = "https://raw.githubusercontent.com/colfersimon/tableau/donnees/detail.enc";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const f2 = new Intl.NumberFormat("fr-FR", {minimumFractionDigits:2, maximumFractionDigits:2});
+  const signe = x => x > 0.004 ? "+" : x < -0.004 ? "−" : "";
+  let cache = false;   // même bouton œil que la page Gains
+  try { cache = localStorage.getItem("gains_cache_eur") === "1"; } catch (e) {}
+  const eur = x => x == null ? "–" : cache ? "••• €" : signe(x) + f2.format(Math.abs(x)) + " €";
+  const cls = x => x == null ? "gris" : x > 0.004 ? "pos" : x < -0.004 ? "neg" : "gris";
+  const paris = t => new Date(t * 1000).toLocaleString("sv-SE", {timeZone:"Europe/Paris"});
+  const hm = iso => iso ? String(iso).slice(11, 16) : "?";
+  const quand = t => { if (!t) return "jamais"; const s = paris(t); return s.slice(8,10) + "/" + s.slice(5,7) + " à " + s.slice(11,16); };
+  const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  const jour = j => { const d = new Date(j + "T12:00:00"); return JOURS[d.getDay()] + " " + j.slice(8,10) + "/" + j.slice(5,7); };
+  let D = null, cle = null, mac = null;
+  const ouverts = new Set();
+
+  function lireCle() {
+    const h = location.hash.replace(/^#/, "").split("&")[0].replace(/-/g,"+").replace(/_/g,"/");
+    try { const k = b64(h + "===".slice((h.length + 3) % 4)); return k.length === 64 ? k : null; } catch (e) { return null; }
+  }
+  async function dechiffrer(k, texte) {
+    const d = JSON.parse(texte), iv = b64(d.iv), ct = b64(d.ct), mc = b64(d.mac);
+    const kMac = await crypto.subtle.importKey("raw", k.slice(32), {name:"HMAC", hash:"SHA-256"}, false, ["verify"]);
+    const tout = new Uint8Array(iv.length + ct.length); tout.set(iv); tout.set(ct, iv.length);
+    if (!await crypto.subtle.verify("HMAC", kMac, mc, tout)) throw new Error("clé fausse");
+    const kAes = await crypto.subtle.importKey("raw", k.slice(0,32), {name:"AES-CBC"}, false, ["decrypt"]);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-CBC", iv}, kAes, ct)));
+  }
+  async function charger() {
+    const q = new URLSearchParams(location.search), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (local && q.get("essai")) return (await fetch(q.get("essai"), {cache:"no-store"})).json();
+    if (!cle) throw new Error("ouvre cette page depuis le bouton de la page Gains");
+    const r = await fetch(DONNEES + "?t=" + Math.floor(Date.now() / 60000), {cache:"no-store"});
+    if (!r.ok) throw new Error("données pas encore publiées (" + r.status + ")");
+    return dechiffrer(cle, await r.text());
+  }
+
+  function courbe(pts) {
+    const L = 600, H = 150, p = 4;
+    const serie = (vals, couleur) => {
+      const v = [0].concat(vals), min = Math.min(...v), max = Math.max(...v), e = (max - min) || 1;
+      const y = x => H - p - (x - min) / e * (H - 2 * p);
+      const d = v.map((x, i) => (i ? "L" : "M") + (p + i / (v.length - 1) * (L - 2 * p)).toFixed(1) + " " + y(x).toFixed(1)).join("");
+      return {trace: '<path d="' + d + '" fill="none" stroke="' + couleur + '" stroke-width="2" vector-effect="non-scaling-stroke"/>', zero: y(0), min, max};
+    };
+    const e = serie(pts.map(x => x[0]), "var(--fg)");
+    const c = pts.every(x => x[1] != null) ? serie(pts.map(x => x[1]), "var(--bleu)") : null;
+    return '<svg viewBox="0 0 ' + L + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Courbe de la session">' +
+      '<line x1="0" x2="' + L + '" y1="' + e.zero + '" y2="' + e.zero + '" stroke="var(--trait)"/>' + (c ? c.trace : "") + e.trace + '</svg>' +
+      '<div class="leg"><span>— gain en € (bas ' + eur(e.min) + ', haut ' + eur(e.max) + ')</span>' + (c ? '<span style="color:var(--bleu)">— cEV (jetons)</span>' : "") + '</div>';
+  }
+
+  function session(c, s) {
+    const id = c.id + "|" + s.debut;
+    const mise = Object.keys(s.mise || {}).sort((a,b) => a - b).map(k => String(k).replace(".", ",") + " €").join(" + ") || "?";
+    const places = s.places ? s.places[0] + " / " + s.places[1] + " / " + s.places[2] : (s.victoires != null ? s.victoires + " victoires" : "–");
+    return '<details class="carte" data-id="' + esc(id) + '"' + (ouverts.has(id) ? " open" : "") + '><summary>' +
+      '<div class="ligne"><span><b>' + hm(s.debut) + " → " + hm(s.fin) + "</b> · " + esc(c.nom) + '</span><b class="' + cls(s.net) + '">' + eur(s.net) + '</b></div>' +
+      '<div class="chiffres"><span>Mise <b>' + mise + '</b></span><span>Tournois <b>' + s.tournois + '</b></span><span>1er / 2e / 3e <b>' + places + '</b></span>' +
+      '<span>cEV <b>' + (s.cev == null ? "–" : String(s.cev).replace(".", ",")) + '</b></span><span>Secours <b>' + (s.secours == null ? "pas compté" : s.secours) + '</b></span></div></summary>' +
+      (s.pts ? courbe(s.pts) : '<p class="gris">Courbe pas disponible : détail des tournois pas encore arrivé de ce Mac.</p>') + '</details>';
+  }
+
+  function direct(m, c) {
+    const d = c.direct, n = m.ntfy && c.site !== "PokerStars" ? (m.ntfy[c.site === "Unibet" ? "unibet" : "pmu"] || null) : null;
+    let t;
+    const t0 = d ? (d.texte || d.etat || "?") : "";
+    if (d) t = t0 + (d.tables && !/table/.test(t0) ? " · " + d.tables + " tables" : "") + (d.mise ? " · mise " + String(d.mise).replace(".", ",") + " €" : "") + (d.bankroll != null ? " · bankroll " + eur(d.bankroll).replace("+", "") : "");
+    else if (n && n.tourne != null) t = n.tourne ? "robot en marche" : "robot arrêté";
+    else t = "état en direct pas remonté";
+    const h = d && d.maj ? hm(d.maj) + " le " + d.maj.slice(8,10) + "/" + d.maj.slice(5,7) : (c.maj ? "relu à " + hm(c.maj) : "?");
+    return '<div class="ligne"><span><b>' + esc(c.nom) + "</b> : " + esc(t) + '</span><span class="gris">' + (m.muet ? "avant coupure · " : "") + h + "</span></div>";
+  }
+
+  function dessiner() {
+    $("onglets").innerHTML = D.macs.map(m => '<button type="button" data-m="' + m.cle + '" aria-pressed="' + (m.cle === mac) + '">' + esc(m.nom) +
+      "<small>" + (m.muet ? "muet depuis le " + quand(m.contact) : "en ligne") + "</small></button>").join("");
+    const m = D.macs.find(x => x.cle === mac) || D.macs[0];
+    let h = '<div class="carte' + (m.muet ? " muet" : "") + '">' + (m.comptes.map(c => direct(m, c)).join("") || "Aucun compte.") + "</div>";
+    const L = [];
+    m.comptes.forEach(c => c.sessions.forEach(s => L.push([c, s])));
+    L.sort((a, b) => String(b[1].debut).localeCompare(String(a[1].debut)));
+    let j = null;
+    L.forEach(([c, s]) => {
+      if (s.jour !== j) {
+        j = s.jour;
+        const t = L.filter(x => x[1].jour === j), net = t.reduce((a, x) => a + (x[1].net || 0), 0), n = t.reduce((a, x) => a + (x[1].tournois || 0), 0);
+        h += '<h2>' + jour(j) + ' · <span class="' + cls(net) + '">' + eur(net) + '</span> <span class="gris">(' + n + " tournois)</span></h2>";
+      }
+      h += session(c, s);
+    });
+    if (!L.length) h += '<p class="gris">Aucune session reçue sur les ' + D.jours + " derniers jours.</p>";
+    $("corps").innerHTML = h;
+    $("sous").textContent = "Mis à jour le " + quand(D.maj) + " · " + D.jours + " derniers jours · coups de secours comptés depuis le " + quand(D.secours_depuis);
+    $("corps").querySelectorAll("details").forEach(x => x.addEventListener("toggle", () => x.open ? ouverts.add(x.dataset.id) : ouverts.delete(x.dataset.id)));
+  }
+  $("onglets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { mac = b.dataset.m; dessiner(); } });
+  async function boucle() {
+    try { D = await charger(); if (!mac) mac = D.macs[0] && D.macs[0].cle; dessiner(); }
+    catch (e) { if (!D) $("sous").textContent = e.message; }
+    setTimeout(boucle, 60000);
+  }
+  cle = lireCle();
+  $("retour").href = "index.html" + location.hash;
+  boucle();
+})();
+</script>
+</body>
+</html>
